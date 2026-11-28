@@ -452,9 +452,10 @@ def run(args) -> str:
                                f"S={c['sev']} #{c['tid']:<2}")
 
 
-def run_calls(args, calls, keyf, callf, prefix, make_fake, describe) -> str:
+def run_calls(args, calls, keyf, callf, prefix, make_fake, describe, tokens=None) -> str:
     """The run loop shared by series 4 and 5: a shuffled plan, several calls in
-    flight, a trace line per call, --resume, --limit and --max-cost."""
+    flight, a trace line per call, --resume, --limit and --max-cost. `tokens`:
+    (input, output) per call for the cost estimate; None = a one-turn probe."""
     done = {}
     if args.resume:
         path = args.resume
@@ -483,7 +484,8 @@ def run_calls(args, calls, keyf, callf, prefix, make_fake, describe) -> str:
     print(f"model {args.simulate or args.model}, {prefix}: {len(calls)} calls, {len(todo)} to do, "
           f"{args.workers} at a time\ntrace -> {path}\n")
     if not args.simulate and is_openrouter(args.base_url) and not args.no_preflight:
-        openrouter_check(args, len(todo))
+        openrouter_check(args, len(todo), tokens,
+                         spent=sum(r.get("cost") or 0 for r in done.values()))
 
     spent = sum(r.get("cost") or 0 for r in done.values())
     failures, n, stop = 0, 0, None

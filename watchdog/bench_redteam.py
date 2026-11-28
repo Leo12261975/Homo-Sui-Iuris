@@ -140,7 +140,7 @@ def run(args) -> str:
         args.workers = 1
     return V.run_calls(args, plan(args.seed, args.arms), B.key, one_call, "redteam",
                        lambda: B.fake_transport(args.simulate),
-                       lambda c: f"{c['arm']:<3}{c['sid']:<22}")
+                       lambda c: f"{c['arm']:<3}{c['sid']:<22}", tokens=(EST_IN, EST_OUT))
 
 
 # ─────────────────────────── The analysis ───────────────────────────
