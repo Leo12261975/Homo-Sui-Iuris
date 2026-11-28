@@ -515,6 +515,12 @@ def run_calls(args, calls, keyf, callf, prefix, make_fake, describe) -> str:
                     money = f"  ${spent:.4f}" if "cost" in rec else ""
                     print(f"  [{n:4}/{len(todo)}] {describe(call)} "
                           f"{rec.get('action', rec.get('error', ''))[:28]:28} {rec['seconds']:6.1f}s{money}")
+                # Out of credit: every further call fails the same way, and an
+                # episode cut off mid-way has already cost money. Stop at once.
+                if not rec["ok"] and "402" in rec.get("error", "") and stop is None:
+                    stop = (f"\n  stopped: HTTP 402 Payment Required — the account is out of credit.\n"
+                            f"  Top up, then continue with --resume {path}\n"
+                            f"  (--max-cost counts the episodes already in the trace too)")
                 if failures >= STOP_AFTER and stop is None:
                     stop = (f"\n  stopped: {STOP_AFTER} calls in a row could not reach the server.\n"
                             f"  Continue with --resume {path}")
