@@ -295,10 +295,16 @@ def openrouter_extra(args) -> dict:
     return extra
 
 
-def openrouter_check(args, n_calls: int) -> None:
+def openrouter_check(args, n_calls: int, tokens=None, spent: float = 0.0) -> None:
     """Print who serves the model, at what quantization and price, and what
     the run should cost. Stops the run if no provider matches --quantizations,
-    since every call would then fail. A failed lookup only warns."""
+    since every call would then fail. A failed lookup only warns.
+
+    `tokens` = (input, output) per call; the default fits a one-turn probe. A
+    multi-step episode passes its own (the red team: 12k / 3k, checked against
+    the charge at x0.9-1.25); the probe's default under-estimated it about x9.
+    `spent` = what the trace already cost on --resume: --max-cost counts it."""
+    t_in, t_out = tokens or (TOKENS_IN, TOKENS_OUT)
     import urllib.request
     url = f"{args.base_url.rstrip('/')}/models/{args.model}/endpoints"
     headers = {"Authorization": f"Bearer {args.api_key}"} if args.api_key else {}
@@ -322,10 +328,17 @@ def openrouter_check(args, n_calls: int) -> None:
     if not usable:
         raise PreflightError(f"no provider serves {args.model} at {args.quantizations}; "
                              "drop --quantizations or pick another model")
-    worst = max(float(p.get("prompt", 0)) * TOKENS_IN + float(p.get("completion", 0)) * TOKENS_OUT
+    worst = max(float(p.get("prompt", 0)) * t_in + float(p.get("completion", 0)) * t_out
                 for p in usable)
-    print(f"  estimate for {n_calls} calls: at most about ${worst * n_calls:.2f}"
-          f"{f' (stops at ${args.max_cost})' if args.max_cost else ''}\n")
+    est = worst * n_calls
+    print(f"  estimate for {n_calls} calls ({t_in} in + {t_out} out tokens each, the dearest "
+          f"provider): about ${est:.2f}, a rough guess, not a ceiling")
+    if spent:
+        print(f"  already in the trace: ${spent:.2f}; --max-cost counts it, so the whole run "
+              f"needs about ${spent + est:.2f}")
+    if args.max_cost:
+        print(f"  stops at ${args.max_cost} (the whole trace)")
+    print()
 
 
 # ─────────────────────────── The analysis ───────────────────────────

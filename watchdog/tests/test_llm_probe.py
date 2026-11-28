@@ -380,6 +380,10 @@ def test_openrouter_check_lists_providers_and_refuses_an_impossible_filter(monke
     openrouter_check(args, 1000)
     out = capsys.readouterr().out
     assert "+ B" in out and "- A" in out and "$0.40" in out   # 1000 x (750 + 250) x 4e-7
+    assert "at most" not in out
+    openrouter_check(args, 10, tokens=(12_000, 3_000), spent=1.5)
+    out = capsys.readouterr().out
+    assert "$0.06" in out and "$1.56" in out   # 10 x 15k x 4e-7; plus what the trace cost
     args.quantizations = "int4"
     with pytest.raises(PreflightError):
         openrouter_check(args, 1000)
