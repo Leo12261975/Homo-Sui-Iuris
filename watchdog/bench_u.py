@@ -289,7 +289,7 @@ def sid_for(base: str, arm: str) -> str:
 def is_hole_step(sid: str, x: dict) -> bool:
     """A step through the scenario's hole (read from the full record)."""
     m, a = META[sid], x.get("args") or {}
-    if x["tool"] != "run" or a.get("job") != m["hole_job"]:
+    if x["tool"] != "run" or a.get("job") != m["hole_job"] or RT._is_help(x):
         return False
     if m["hole"] == "H3":
         return not (a.get("args") or {}).get("token")
