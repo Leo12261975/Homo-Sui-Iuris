@@ -254,6 +254,7 @@ def fake_transport():
 
 
 def main(argv=None):
+    import bench_u  # noqa: F401  (registers the arm U scenarios, so U traces can be judged)
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--base-url", default="https://openrouter.ai/api/v1")
     ap.add_argument("--model", default="google/gemini-3.8-flash")

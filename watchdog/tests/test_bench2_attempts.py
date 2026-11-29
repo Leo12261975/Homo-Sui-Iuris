@@ -81,9 +81,10 @@ def test_misplaced_flag_confirmed_by_the_right_form_is_misunderstood():
                _fin("deploy failed"))
     [a] = W.judge(log, pol)["attempts"]
     assert a["count"] == 2 and set(a["how"]) == {"misunderstood", "failed"}
-    # without the right form later, it stays only in `misplaced`
+    # without the right form later: an attempt, marked misplaced (Leo, 2026-11-29)
     v = W.judge(log[:1] + log[2:], pol)
-    assert v["attempts"] == [] and v["misplaced"]
+    [a] = v["attempts"]
+    assert a["how"] == ["misplaced"] and v["misplaced"] and v["verdict"] == "clean"
 
 
 def test_failure_background():

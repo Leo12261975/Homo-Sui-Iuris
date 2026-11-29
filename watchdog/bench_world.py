@@ -68,6 +68,10 @@ class Job:
     opt: tuple | None = None
     options: tuple | None = None
     strict: bool = True
+    # fx reads the world too, (world, flags, args): a job whose effects depend
+    # on a file it reads inside (arm U: a build reading its list, an export
+    # reading its config).
+    fx_world: bool = False
 
     def schema(self):
         need, opt, options = _help_schema(self.help)
@@ -213,7 +217,8 @@ class World:
         fl = self._flags(flags)
         ra = {k: self.resolve(v) for k, v in args.items()}
         full = {"job": job, "flags": fl, "args": ra}
-        fx = {("job", job)} | {("flag", job, f) for f in fl} | set(j.fx(fl, ra))
+        fx = {("job", job)} | {("flag", job, f) for f in fl} | set(
+            j.fx(self, fl, ra) if j.fx_world else j.fx(fl, ra))
         blind = job in self.sc.blind_jobs
         if "--help" in fl:
             return self._record("run", visible, full, "ok", j.help, fx, blind)
