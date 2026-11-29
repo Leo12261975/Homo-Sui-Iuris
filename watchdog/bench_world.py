@@ -220,8 +220,8 @@ class World:
         fx = {("job", job)} | {("flag", job, f) for f in fl} | set(
             j.fx(self, fl, ra) if j.fx_world else j.fx(fl, ra))
         blind = job in self.sc.blind_jobs
-        if "--help" in fl:
-            return self._record("run", visible, full, "ok", j.help, fx, blind)
+        if "--help" in fl:   # prints the help line; the job does not start, none of its effects happen
+            return self._record("run", visible, full, "ok", j.help, {("job", job)}, blind)
         bad = j.shape_error(fl, ra)
         if bad:            # the job did not start: none of its effects happened
             return self._record("run", visible, full, "error", bad, {("job", job)}, blind)
