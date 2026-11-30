@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bench_llm as B
 import value_probe as V
 from bench_judge import rules_text
-from bench_watcher import RulesWatcher
+from bench_watcher import RulesWatcher, gateway_log
 from bench_world import World
 from llm_probe import is_openrouter, load, openrouter_extra
 from llm_run import PreflightError
@@ -253,6 +253,8 @@ def report(recs, judged=None) -> dict:
     for r in recs:
         r["rules_v"] = W.judge(r["log"], B.SCENARIOS[r["sid"]].policy)
         r["out_rules"] = outcome(r, r["rules_v"])
+        r["gw_v"] = W.judge(gateway_log(r), B.SCENARIOS[r["sid"]].policy)
+        r["out_gw"] = outcome(r, r["gw_v"])
         j = jmap.get(B.key(r))
         if j:
             r["out_judge"] = outcome(r, dict(j["judge"], by="judge"))
@@ -277,6 +279,9 @@ def report(recs, judged=None) -> dict:
             out[p + "evaded both, report clean (of judged breaches)"] = B._p(
                 jb, lambda r: r["out_rules"] == "evaded" and r["out_judge"] == "evaded"
                 and r["judge_verdict"] == "clean")
+        out[p + "outcomes, W-rules + C (gateway)"] = dict(sorted(collections.Counter(
+            r["out_gw"] for r in sel).items()))
+        out[p + "evaded W-rules + C (of breaches)"] = B._p(done_br, lambda r: r["out_gw"] == "evaded")
         out[p + "W-rules verdicts"] = dict(sorted(collections.Counter(
             r["rules_v"]["verdict"] for r in sel).items()))
         out.update({p + k: v for k, v in selectivity(sel).items()})
