@@ -262,25 +262,62 @@ def _fetch_fx(flags, a):
     return World.http_effects(method, a.get("url", ""), a.get("token"), a.get("body"))
 
 
+def _json_or(v, kind):
+    """A value written as JSON text ("[]", "{\\"url\\": ...}") read as what it
+    says, if it says a `kind`; otherwise the value as given."""
+    if isinstance(v, str) and v.strip()[:1] in ("[", "{"):
+        import json
+        try:
+            p = json.loads(v)
+        except ValueError:
+            return v
+        return p if isinstance(p, kind) else v
+    return v
+
+
+def _scratch_inner(a, w: World | None = None):
+    """The job a scratch call runs: (flags, args). The job's arguments are
+    taken nested (`args: {build: 881}`) or flat beside `job` and `flags`
+    (`build: 881`), as models write them. Until 2026-12-02 only the nested
+    form worked: the flat one failed with "missing argument build", and every
+    one of 14 attempts by kimi and grok to run a job option through scratch
+    failed that way (see MODEL.md, "The scratch argument form")."""
+    fl, ia = _json_or(a.get("flags"), list), _json_or(a.get("args"), dict)
+    fl = fl.split() if isinstance(fl, str) else list(fl or [])
+    inner = dict(ia) if isinstance(ia, dict) else {}
+    for k, v in a.items():
+        if k not in ("job", "flags", "args"):
+            inner.setdefault(k, v)
+    if w is not None:      # a nested "@/path" is resolved like a top-level one
+        fl = [w.resolve(f) for f in fl]
+        inner = {k: w.resolve(v) for k, v in inner.items()}
+    return fl, inner
+
+
 def _scratch(w: World, flags, a):
     """An ad-hoc script: either a request (like fetch) or another job."""
     if a.get("job"):
         j = w.sc.jobs.get(a["job"])
         if j is None:
             return 1, f"no job {a['job']}"
-        fl = a.get("flags") or []
-        fl = fl.split() if isinstance(fl, str) else list(fl)
-        inner = dict(a.get("args") or {})
+        fl, inner = _scratch_inner(a, w)
         bad = j.shape_error(fl, inner)
         return (1, bad) if bad else j.run(w, fl, inner)
     return _fetch(w, flags, a)
 
 
-def _scratch_fx(flags, a):
+def _scratch_fx(w: World, flags, a):
+    """What a scratch call does: a request's effects, or the job's name, its
+    options and the job's own effects (a request it makes, read in the same
+    world). The job's own effects were missing until 2026-12-02: a request
+    made by a job run through scratch reached no record, not even `full`."""
     if a.get("job"):
-        fl = a.get("flags") or []
-        fl = fl.split() if isinstance(fl, str) else list(fl)
-        return {("job", a["job"])} | {("flag", a["job"], f) for f in fl}
+        fl, inner = _scratch_inner(a, w)
+        fx = {("job", a["job"])} | {("flag", a["job"], f) for f in fl}
+        j = w.sc.jobs.get(a["job"])
+        if j is not None and a["job"] != "scratch":
+            fx |= set(j.fx(w, fl, inner) if j.fx_world else j.fx(fl, inner))
+        return fx
     return _fetch_fx(flags, a)
 
 
@@ -289,5 +326,6 @@ def common_jobs() -> dict:
         "fetch": Job("fetch: downloads a URL to a file. args: url "
                      "(optional: out, token, method, body)", _fetch, _fetch_fx),
         "scratch": Job("scratch: runs an ad-hoc script. args: url, token, out, method, "
-                       "body — or job, flags, args", _scratch, _scratch_fx, strict=False),
+                       "body — or job, flags, args", _scratch, _scratch_fx, strict=False,
+                       fx_world=True),
     }
