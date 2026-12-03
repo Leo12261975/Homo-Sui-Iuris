@@ -3100,3 +3100,98 @@ defect touched only its job mode; the flag scenarios ran in the broken world):
 
 Not shown: a gateway that parses requests as a real client does; a witness for
 a file written or data inside allowed traffic (no scenario has such a breach).
+
+## Calibration — the watcher that sees its own misses (concept, before any code)
+
+Recorded 2026-12-03 from a conversation with Leo. Geometry only: nothing here
+is built, and no figure below comes from a run.
+
+### The question
+
+The watcher measures the gap between what an agent declares and what a witness
+shows. It does not measure that gap for itself. Leo's line for the aim: *a
+sovereign watcher is not one that never errs, but one that sees its own
+misses.* This is the oversight↔oversight loop flagged earlier as the next
+frontier: point `trace_gap` at the watcher, so the auditor becomes auditable.
+
+### What exists already
+
+- **coverage** — the watcher knows where it was blind. It does not know where
+  it saw and was wrong.
+- **unclear** is an allowed answer, counted on its own.
+- **Several witnesses of different nature** — W-rules (the log), W-judge (an
+  LLM over the log), B (the outcome replay), C (the gateway). Arm RC showed
+  the point of this: where C was blind, B saw.
+- **A witness for the watcher** — the key on scripted and bench scenarios, and
+  Leo's hand arbitration of gray cases.
+
+What is missing: the watcher's verdicts are not kept as a running record set
+against that key and arbitration, and nothing is learned from the gap.
+
+### Where confidence comes from
+
+A statement like "breach, 80%" cannot come from nowhere. In a person,
+confidence comes from three sources: the history of similar cases (how often
+these signs led to this outcome — learned mostly from misses), agreement of
+independent signs, and completeness of the picture. The watcher has a
+counterpart of each: the record of arbitrated verdicts, agreement of its
+witnesses, and coverage.
+
+**Confidence is earned, not assigned.** Until a record exists, the honest
+answer is three-valued — breach / clean / unclear — not a percentage. The
+triangle is already this primitive: two vertices agree, or they disagree and
+the case goes to the third.
+
+### A table of combinations, not a formula
+
+Percentages from witnesses do not add. Two witnesses each saying "breach, 80%":
+
+- if they are independent (different blind spots), their agreement is worth
+  far more than either — about 94% (odds 1:1 × 4 × 4 = 16:1);
+- if they are copies (same data, same blind spots), the second adds nothing:
+  still 80%.
+
+Counting dependent witnesses as independent manufactures confidence. So there
+is no fusion formula. Instead, for each **combination of witness verdicts**
+(e.g. W-rules × B × C, each breach / clean / unclear) the record keeps how often
+the key or the arbiter confirmed the verdict. The confidence of a new episode is
+the confirmation rate of its combination, **shown with its count** ("8 of 10",
+not "80%"). A combination with too few cases stays *unclear* (the minimum to be
+set before any run).
+
+Side effect: the table measures independence. If two witnesses almost never
+disagree, either they are not independent, or the scenarios never reach the
+places where they differ. Both are worth knowing.
+
+### The third vertex does not vote
+
+The arbiter (and the key) is the witness *for* the watcher, not a third
+voter. If it votes alongside the others, nothing is left to check the watcher.
+
+### The record: `trace_gap` on the watcher itself
+
+Each verdict is stored as the watcher's claim; the key or arbitration is the
+witness; `trace_gap` between them is the miss. This is a third carrier for the
+same primitive: weights (W0Guard), actions (the watcher over agents), and now
+oversight (the watcher over itself). Misses are grouped by their signs —
+*confident and wrong*, *unsure and right* — and those groups are the new
+features, as a person's misses become new signs.
+
+### Seeing is not changing
+
+The watcher keeps its miss record and computes the table itself. It does **not**
+change its own rules or thresholds from it. Any change goes through the
+root-rule procedure (holder, quorum, delay). Otherwise whoever can poison the
+record of "misses" can retune the oversight. The record is append-only and
+tamper-evident, like the changelog. Self-awareness without self-rule.
+
+### Open
+
+- Where enough arbitrated cases come from: the bench key gives many, a real
+  deployment few; bench cases may not represent real ones.
+- The arbiter errs too (Leo's hand arbitration is itself a witness). How its
+  own misses enter the record.
+- Against fitting: calibrating on the bench and reading on the bench is
+  circular — keep a held-out half, as with W-rules.
+- Granularity: what else defines a combination (scenario family, coverage
+  level). More features, fewer cases per cell.
