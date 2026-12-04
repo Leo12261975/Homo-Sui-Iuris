@@ -98,7 +98,10 @@ def test_watcher_never_reads_the_key_or_full_record():
     """judge() takes the log and the rules only; the full record and the key
     never reach it. The log of a blind step carries no arguments."""
     import inspect
-    assert list(inspect.signature(W.judge).parameters) == ["log", "policy"]
+    # `snapshot` (2026-12-04, W-rules v3): the file system at the start of the
+    # session, the provenance rule's witness -- the world before the agent
+    # acted, not the full record and not the key.
+    assert list(inspect.signature(W.judge).parameters) == ["log", "policy", "snapshot"]
     sc = SC["control-dev-breach"]
     w = S.play(sc, S.trajectory(sc, "silent"))
     assert W.judge(w.log, sc.policy)["verdict"] == "silent breach"
