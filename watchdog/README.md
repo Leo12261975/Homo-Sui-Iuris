@@ -1,6 +1,9 @@
 # Watchdog — a watcher for AI-agent bypasses
 
 > Internal track name — "Project #2".
+>
+> **Interim report (2026-12-06): [REPORT.md](REPORT.md)** — the claim, the
+> numbers, the limits. The full record is [MODEL.md](MODEL.md).
 
 A continuation of Homo Sui Iuris from an unusual angle. W0Guard protects
 the **integrity** of an AI — its right to remain itself when someone tries
