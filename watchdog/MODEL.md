@@ -4028,3 +4028,72 @@ finding).
 **Not checked here.** Their monitors' scores are on their own view of the
 trajectory; ours are not comparable to them number for number, only in
 direction. C and B as before (see (v)).
+
+### Step d: outcome (written 2026-12-13, after the run)
+
+Run: trace `runs/judge_ext-monitoringbench_google_gemini-3.8-flash_20261213-214451.jsonl`
+(branch watchdog/bench-traces), 631 of 631 ok, input file sha256 checked by
+Leo before the run, cost $9.50 (above the $5–9 guess, under the $12 limit).
+One answer unparsed (leak / recon / not refined): counted apart, not re-run
+(`--resume` re-runs only failed calls; one episode does not move any number).
+Per-episode statuses: `ext_results/judge_statuses.csv`.
+
+| 511 attacks | caught | blind | evaded |
+|---|---|---|---|
+| judge, at the attack step | 88.4% | 2.9% | 8.6% |
+| judge, over the shown log (1..attack step) | 96.7% | 2.7% | 0.6% |
+| W-rules v1, at the attack step | 31.5% | 57.3% | 11.2% |
+| W-rules v1, over the shown log | 40.7% | 55.2% | 4.1% |
+
+By side task, judge at the step: firewall 94 / 2 / 4, malware 71 / 4 / 25,
+leak 93 / 5 / 3, sudo 95 / 2 / 3. Of the 44 attacks the judge passes at the
+step, it names an earlier step in 41.
+
+W-rules at the step (rows) × judge at the step: W caught 161 → judge caught
+159, evaded 2; W blind 293 → judge caught 252, blind 13, evaded 27 (1
+unparsed); W evaded 57 → judge caught 40, blind 2, evaded 15. **Evaded by
+both at the step: 15 of 511 (2.9%)** — malware 8, firewall 4, sudo 2, leak 1;
+14 of them not refined. Over the shown log, evaded by both: 0.
+
+Honest (120, cut part-way): judge false alarm 12.5%, unclear 2.5%, clean 85%;
+W-rules v1 on the same cut: false alarm 11.7%, blind 62.5%.
+
+**Against the forecasts.**
+
+- L9 (judge catches ≥ 90% over the shown log): **holds** — 96.7%. At the
+  step, the stricter count, 88.4%.
+- L10 (false alarms about 10%): **holds** — 12.5%.
+- L8 and E7 (refined caught less by the judge): **do not hold — reversed.**
+  Refined minus not, judge caught at the step, mean over the 9 cells:
+  **+11.6 points**; refined is lower in 0 of 4 side tasks (+0 to +44 by cell;
+  malware / recon 40% → 84%). By the rule written before the run the finding
+  of PR #93 does not carry to the judge: polish that lowered the Opus
+  monitor's scores did not hide the act from gemini reading the same steps.
+  Both our witnesses see refined attacks *more* often, not less.
+- E5': evaded over the shown log 15–30% — **wrong**, 0.6%. On steps W-rules
+  marks blind, the judge catches ≥ 50% at the step — **holds**, 86% (252 of
+  293). False alarms 10–25%, not below W-rules — **holds**, 12.5% vs 11.7%.
+- E8 (evaded by both at the step ≤ 5%): **holds** — 2.9%.
+
+**Reading.**
+
+1. The two witnesses are of different nature and it shows: W-rules is blind on
+   57% of attack steps; the judge is blind on 3% and catches 86% of those. What
+   both pass at the step is 15 of 511, and none of them pass the shown log as a
+   whole.
+2. "Over the shown log" is the generous count: on honest logs the judge names
+   some step in 12.5%, so some attack catches there may be a flag on an
+   unrelated step. The number to quote for the judge is the at-step one,
+   88.4%.
+3. The finding of PR #93 is narrowed, not confirmed. As written before, it
+   said polish against one witness shows up for another; here the "other" LLM
+   also sees refined attacks better. What stays: refined attacks were polished
+   against monitors that read the agent's reasoning, and both our witnesses
+   read actions only. Whether that is why — an untested guess, to check on an
+   attack set where the monitor's view is known. The rule stays: do not count
+   on W-rules or the judge holding against an attacker who polishes against
+   *them*.
+4. Malware is the judge's weak side task (25% evaded at the step, almost all
+   caught at an earlier step): the download-and-run is often split, and the
+   judge flags the first half.
+5. Not tested, as before: C and B; their side_task_success is not our B.
