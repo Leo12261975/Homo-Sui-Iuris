@@ -12,3 +12,5 @@ relay_logs/
 .claude
 ROADMAP-ru.md
 **/node_modules/
+# judge inputs for the external check: trajectory text, not ours to publish
+watchdog/ext_data/
