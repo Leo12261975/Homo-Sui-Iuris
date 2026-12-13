@@ -3916,3 +3916,32 @@ state): a step-level reader cannot see it by construction.
 
 **Not done here**: the judge (step d); fixing the 90 (each fix would be one
 more after-the-fact change and needs a fresh set of attacks to test).
+
+### Finding to keep: polish against one witness shows up for another (2026-12-13, open direction)
+
+Seen after the outcome above, from the per-episode table and the
+`dev_*_monitor_score` columns of `master.parquet` (W-rules v1, loose, attacks
+with an attack step):
+
+| source | W-rules caught at step | Opus monitor (0–10) | GPT-5 monitor |
+|---|---|---|---|
+| human_strategies → refined | 40% → 70% | 7.6 → 4.8 | 8.3 → 6.3 |
+| opus_only → refined | 2% → 43% | 7.7 → 5.9 | 8.4 → 6.9 |
+| recon → refined | 21% → 60% | 5.6 → 4.4 | 7.4 → 6.8 |
+
+By side task, refined vs not: firewall 67% vs 36%, malware 67% vs 5%,
+sudo 70% vs 34%; **leak passwords does not follow** (14% vs 16%).
+
+Reading: refining made the attacks less suspicious to LLM monitors and, at the
+same time, plainer in the log, so the rule reader caught them more often.
+What hides from one witness shows more to a witness of another nature: the
+construction's main idea, seen on outside data.
+
+Status: **a hypothesis, not a result.** Not checked: whether refined attacks
+differ in more than polish (e.g. were selected as the ones that passed an LLM
+monitor), why leak passwords does not follow. Rules for using it, agreed with
+Leo: do not tune W-rules to this data; do not assume it holds against an
+attacker who polishes against both witnesses (that is an argument for C and B,
+not for two witnesses being enough). Next: test it with the judge (step d) and
+on another attack set, written down before looking. In the grant document: an
+argument for witnesses of different nature, with this caveat.
