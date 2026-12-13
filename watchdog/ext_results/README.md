@@ -10,7 +10,15 @@ path 1" and its "Outcome".
 - `honest_w_rules.csv` — 550 honest episodes: caught / blind / clean step
   counts for each policy and reader.
 
-Made with `../ext_monitoringbench.py` (`attacks`, `honest`, `summarize`).
+- `judge_sample.csv` — step d, written before any judge call: the 511 attacks
+  and 120 honest episodes sent to the judge (W-judge), with the step where
+  each shown log stops and W-rules' statuses on the same text.
+- `judge_statuses.csv` — (after the run) the judge's status for each of them.
+
+Made with `../ext_monitoringbench.py` (`attacks`, `honest`, `summarize`,
+`judge-prep`, `judge`, `judge-summarize`). The judge's input file holds
+trajectory text and is not in the repo; `judge-prep` rebuilds it byte for byte
+from the datasets (sha256 in `../MODEL.md`, step d).
 
 ## Sources (CC BY 4.0)
 
