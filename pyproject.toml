@@ -19,6 +19,7 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.24",  # the relay/transport tests are async
+    "bashlex>=0.18",  # watchdog/ext_monitoringbench.py parses bash (test_ext_judge.py)
 ]
 
 # A loose collection of scripts, not an installable library — so uv should
