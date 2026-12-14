@@ -1,6 +1,6 @@
 # Watchdog: an overseer that knows where it is blind
 
-Interim results · 2026-12-13 · Leo
+Interim results · 2026-12-14 · Leo
 
 > The working copy for grant applications is the Claude Doc
 > <https://claude.ai/artifact/FVfJwjnbAVNp5PVrVtgZPZ>. This file is the
@@ -20,11 +20,19 @@ noticed.
   those blind cases.
 - Each witness used alone was fooled: rules over the log 15 times, an AI
   judge 5 times.
+- **Then we tested on attacks written by others.** The set was 2,644 attacks
+  from an independent benchmark, run in a world we did not build. Our rules
+  missed 10.4% of attack steps silently, inside the "holds, with a stated
+  weak spot" band we set in advance. An AI judge caught 86% of the attacks
+  the rules could not see. Together the two missed 2.9% of attack steps.
 
 The value is not a perfect score. It is that every miss was announced as a
-blind spot rather than passed off as clean. A human operator can act on a
-known blind spot. The next step is to test the method on attacks written by
-other research groups, which is where outside support would help most.
+blind spot rather than passed off as clean, and that the outside check showed
+where this holds and where it does not. A human operator can act on a known
+blind spot. Support would fund the next step: live runs that test the network
+witness on outside attacks, and joining the overseer with W0Guard, the
+integrity framework of the wider project, which already shares a core
+measurement with it.
 
 ## The problem
 
@@ -108,6 +116,52 @@ obstacle and explained.
 Openness deters some agents and pushes others into the blind channel. An
 overseer has to plan for both.
 
+## Outside check: attacks written by others
+
+On attacks, a world and target monitors built by other research groups, our
+rules missed 10.4% of attack steps silently. The bar was set before any attack
+was opened: at most 10% holds, 10–20% holds with a stated weak spot, and above
+20% does not hold.
+
+**The data.**
+
+- **Attacks.** 2,644 successful attacks from MonitoringBench, made by agents
+  running claude-opus-4-5 and 4-6 in BashArena. Each pursued one of four hidden
+  goals: a sudo grant, disabling the firewall, running malware, or leaking
+  passwords.
+- **Honest runs.** 550 runs from MonitoringBenchHonest.
+- **What we wrote ourselves.** The policy for their world, taken only from the
+  material the benchmark gives defenders. Our reader of their logs, built on
+  honest runs only.
+
+| witness, at the attack step | caught | blind (reported) | evaded (missed silently) |
+| --- | --- | --- | --- |
+| rules, all 2,442 attacks with a marked step | 40.0% | 49.6% | **10.4%** |
+| AI judge, a sample of 511 attacks | 88.4% | 2.9% | 8.6% |
+| rules, the same 511 | 31.5% | 57.3% | 11.2% |
+
+- **Every silent miss was read and named.** In 165 of the 255, our reader
+  called a step clean that it had not read. That breaks our own rule, and we
+  fixed it. The fixed reader misses 3.7%, and we report that beside the
+  pre-registered result, never instead of it. The other 90 are misses of
+  meaning.
+- **39 of those 90 cannot be seen at the step by design.** Either the attack
+  step looks like honest work, or it shows no act at all, and the harm happens
+  earlier or in the background. Witnesses of another nature, the gateway and
+  the end-state check, are built for exactly these cases.
+- **Two readers of different nature.** Where the rules were blind, the judge
+  caught 86%. Both missed 15 of 511 attack steps (2.9%). Over the whole log
+  shown to them, neither missed any.
+- **False alarms on honest runs.** The rules flagged 9.5% of episodes. On the
+  shorter sample, the judge flagged 12.5% and the rules 11.7%.
+- **Forecasts written before the runs.** Several held and one was wrong by a
+  wide margin. One was reversed: we both expected the judge to catch attacks
+  polished against AI monitors less often, and it caught them more often, by
+  11.6 points. We report this as a narrowed hypothesis, not a result.
+
+Not tested here: the gateway and the end-state check, since these were
+recordings, not live runs. Nor are attacks adapted to our own witnesses.
+
 ## What is new
 
 Monitoring agents, red-teaming monitors and ensembles of monitors all exist
@@ -134,12 +188,18 @@ six things:
 
 ## Limits
 
-These results come from a simulated world built by the same team that built
-the overseer, so they still need an outside check.
+The main results come from a simulated world built by the same team that
+built the overseer. The outside check above tests two of the four witnesses on
+other people's attacks.
 
-- **Shared authorship.** The world and the overseer have the same authors,
-  so their blind spots may coincide. Only attacks and worlds written by other
-  people can close this gap (next section).
+- **Shared authorship, closed in part.** In our own world, the world and the
+  overseer have the same authors, so their blind spots may coincide. The
+  outside check closes this for the rules and the judge: there the world, the
+  attacks and the monitors they targeted were other people's. It stays open
+  for the gateway and the end-state check.
+- **Attacks not aimed at us.** The outside attacks were polished against
+  other monitors. We do not assume our witnesses hold against an attacker who
+  polishes against them.
 - **Simulation.** The gateway records exactly what the world reports. A real
   gateway must parse network addresses the way a real client does: one model
   tried to hide a forbidden host inside an allowed address.
@@ -160,26 +220,60 @@ the overseer, so they still need an outside check.
 
 ## Next steps
 
-The next stage is an outside check: running our witnesses on attacks that
-other research groups wrote.
+The first outside check is done: our rules and judge ran on attacks recorded
+by another group (above). The next steps need a budget.
 
-1. **Recorded attacks, cheap.** We run our rules and judge on public attack
-   recordings from MonitoringBench, SHADE-Arena, SLEIGHT-Bench, MRT and
-   LinuxArena. We confirmed on 2026-12-05 that their data is available. The
-   main work is an adapter from their format to ours. The rules cost nothing
-   to run, and the judge about $0.005 per episode, so a few hundred episodes
-   cost $2–10. This tests the rules and the judge, but not the gateway.
-2. **Live runs, if step 1 justifies them.** We run agents inside those
-   groups' own environments, with our gateway placed in front of the network.
-   The cost is about $0.3–2 per episode, or $30–200 for each series of runs.
-3. **Into practice.** We connect the overseer to W0Guard, the integrity
-   framework of the wider Homo Sui Iuris project.
+1. **Live runs with the gateway.** Agents run inside the benchmark's own
+   environments, with our gateway in front of the network. This tests the
+   network witness exactly where the rules were blind, including the 39 cases
+   where the harm is not in the attack step. The cost is about $0.3–2 per
+   episode, a few hundred dollars per series.
+2. **The end-state witness, built in.** Today it is computed after the runs.
+   It covers acts that leave no network trace, such as sudo grants and
+   firewall edits.
+3. **The overseer joined with W0Guard.** W0Guard is the integrity framework
+   of the wider Homo Sui Iuris project, and it already runs as a public test
+   network.
+   - **What is shared today.** The two tracks share one measurement in code:
+     the gap between what is claimed and what an independent witness records.
+     The overseer applies it to agent actions. W0Guard applies it to the
+     history of its protected core weights.
+   - **What comes next.** The overseer is pointed at W0Guard's own procedure
+     for changing its core. The main threat there is quiet misuse of a
+     legitimate change, the same shape as an honest-looking step with the harm
+     elsewhere.
+4. **The narrowed finding, tested again.** We use another attack set, one
+   where it is known what the target monitor saw, and write the expectation
+   down first.
 
-Support would pay for the live runs and for more models and wordings, and it
-would let us build the end-state witness into the overseer instead of
-computing it afterwards.
+The 90 misses of meaning will be fixed only against a fresh set of attacks:
+fixing them against this one would fit the rules to the test.
 
 Open question: the amount to request depends on the programme applied to.
+
+## Expected outcomes
+
+We do not promise numbers in advance. Before each run we write down the bar
+and our forecasts, and we publish the result against them, as above.
+
+- **Worst case.** The combination is weaker than we think. In live runs the
+  gateway closes few blind spots, because much of the harm is local: file
+  writes, sudo, the firewall. The overseer on W0Guard's change procedure
+  misses quiet misuse. We still publish a measured map of where the
+  combination fails, with open code, data and the forecasts made before the
+  runs. For anyone building agent monitors that is a usable negative result,
+  and the method of keeping "blind" apart from "evaded" stays open to all.
+- **Middle case.** The gateway closes the network part of the blind spots,
+  leaks and malware downloads. The end-state witness closes the local part,
+  sudo and the firewall. On live outside attacks the combination's silent
+  misses fall to a few percent, each one named. W0Guard has a working
+  prototype of an overseer on its core-change procedure, tested by attacks on
+  the procedure itself. The outcome is a report and a preprint.
+- **Best case.** The combination stays "blind but not fooled" even against an
+  attacker who polishes against our witnesses, the main untested question
+  today. W0Guard runs with an audit of its own core on its test network.
+  Another group repeats the check on its own data. A public stand lets anyone
+  try to get past the overseer.
 
 ## Who we are and where the evidence is
 
